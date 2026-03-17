@@ -18,20 +18,20 @@ description: C/C++ 编码规范 skill，用于生成和审查符合团队编码�
 
 ## 1. 命名规范
 
-### 1.1 变量命名 — 匈牙利命名法
+### 1.1 变量命名 — 匈牙利命名法（USB/位宽风格）
 
-所有变量使用类型前缀标识其类型，这样做的好处是一眼就能看出变量的类型，减少阅读代码时的心智负担。
+所有变量使用类型前缀标识其类型，前缀基于数据位宽（类似 USB 协议 bRequest / wValue / dwLength 的命名风格），一眼就能看出变量的类型和宽度，减少阅读代码时的心智负担。
 
 | 前缀 | 类型 | 示例 |
 |------|------|------|
-| `i` | int | `iCount`, `iIndex` |
-| `u` | unsigned int | `uSize`, `uLength` |
-| `l` | long | `lOffset`, `lTotal` |
-| `f` | float | `fRate`, `fValue` |
-| `d` | double | `dPrecision`, `dResult` |
-| `c` | char | `cFlag`, `cType` |
-| `b` | bool / BOOL | `bEnabled`, `bValid` |
-| `sz` | 字符串 (char[]) | `szName`, `szPath` |
+| `by` | `uint8_t` / `int8_t` / `char` | `byInfo`, `byFlag`, `byType` |
+| `w` | `uint16_t` / `int16_t` | `wValue`, `wIndex`, `wLength` |
+| `dw` | `uint32_t` / `int32_t` | `dwTotal`, `dwOffset`, `dwCount` |
+| `qw` | `uint64_t` / `int64_t` | `qwTimestamp`, `qwFileSize` |
+| `f` | `float` | `fRate`, `fValue` |
+| `d` | `double` | `dPrecision`, `dResult` |
+| `bo` | `bool` / `BOOL` | `boEnabled`, `boValid` |
+| `sz` | 字符串 (`char[]`) | `szName`, `szPath` |
 | `p` | 指针 | `pBuffer`, `pNode` |
 | `pp` | 二级指针 | `ppList`, `ppData` |
 | `arr` | 数组 | `arrScores`, `arrItems` |
@@ -39,16 +39,18 @@ description: C/C++ 编码规范 skill，用于生成和审查符合团队编码�
 | `e` | 枚举变量 | `eState`, `eColor` |
 | `fn` | 函数指针 | `fnCallback`, `fnHandler` |
 
-前缀可以组合，比如 `piValue`（指向 int 的指针）、`pszBuffer`（指向字符串的指针）、`ppiMatrix`（指向 int 指针的指针）。
+前缀可以组合，比如 `pdwValue`（指向 uint32_t 的指针）、`pszBuffer`（指向字符串的指针）、`ppbyData`（指向 uint8_t 指针的指针）。
 
 ### 1.2 全局变量
 
 全局变量加 `g_` 前缀，再结合匈牙利命名法：
 
 ```c
-int g_iUserCount;
+uint32_t g_dwUserCount;
 char g_szAppName[64];
 user_info_t* g_pstCurrentUser;
+uint8_t g_byDeviceAddr;
+uint16_t g_wPortNumber;
 ```
 
 ### 1.3 静态变量
@@ -56,8 +58,9 @@ user_info_t* g_pstCurrentUser;
 静态变量加 `s_` 前缀：
 
 ```c
-static int s_iInstanceCount;
+static uint32_t s_dwInstanceCount;
 static char s_szCachePath[256];
+static uint8_t s_byRetryCount;
 ```
 
 ### 1.4 函数命名 — 驼峰命名法
@@ -65,20 +68,20 @@ static char s_szCachePath[256];
 函数使用驼峰命名法（camelCase），函数名以动词开头，清晰表达函数的行为：
 
 ```c
-int createUser(const char* pszName);
-int deleteUser(int iUserId);
-user_info_t* getUserById(int iUserId);
-int setUserName(int iUserId, const char* pszName);
+int32_t createUser(const char* pszName);
+int32_t deleteUser(uint32_t dwUserId);
+user_info_t* getUserById(uint32_t dwUserId);
+int32_t setUserName(uint32_t dwUserId, const char* pszName);
 
-int connectNet(const char* pszHost, int iPort);
-int disconnectNet(int iSocketFd);
-int sendData(int iSocketFd, const void* pData, int iLen);
-int recvData(int iSocketFd, void* pBuffer, int iMaxLen);
+int32_t connectNet(const char* pszHost, uint16_t wPort);
+int32_t disconnectNet(int32_t dwSocketFd);
+int32_t sendData(int32_t dwSocketFd, const void* pData, uint32_t dwLen);
+int32_t recvData(int32_t dwSocketFd, void* pBuffer, uint32_t dwMaxLen);
 
-int openFile(const char* pszPath, int iMode);
-int closeFile(int iFd);
-int readFile(int iFd, void* pBuffer, int iSize);
-int writeFile(int iFd, const void* pData, int iSize);
+int32_t openFile(const char* pszPath, uint8_t byMode);
+int32_t closeFile(int32_t dwFd);
+int32_t readFile(int32_t dwFd, void* pBuffer, uint32_t dwSize);
+int32_t writeFile(int32_t dwFd, const void* pData, uint32_t dwSize);
 ```
 
 常用动词对：
@@ -131,11 +134,11 @@ int writeFile(int iFd, const void* pData, int iSize);
 ```c
 typedef struct user_info_t
 {
-	int iUserId;
+	uint32_t dwUserId;
 	char szUserName[64];
 	char szEmail[128];
-	int iAge;
-	bool bActive;
+	uint8_t byAge;
+	bool boActive;
 } user_info_t;
 
 // 使用
@@ -181,7 +184,7 @@ user_state_e eState = E_USER_STATE_ONLINE;
 左大括号独占一行。这样做让代码块的开始和结束在视觉上对齐，更容易扫读：
 
 ```c
-int createUser(const char* pszName)
+int32_t createUser(const char* pszName)
 {
 	if (pszName == NULL)
 	{
@@ -191,11 +194,11 @@ int createUser(const char* pszName)
 	return RET_SUCCESS;
 }
 
-if (iCount > 0)
+if (dwCount > 0)
 {
 	// do something
 }
-else if (iCount == 0)
+else if (dwCount == 0)
 {
 	// do something else
 }
@@ -223,15 +226,15 @@ switch (eState)
 星号 `*` 靠近类型。多个指针声明时，每个单独一行，避免 `int* piFirst, piSecond;` 这种容易误解的写法：
 
 ```c
-int* piValue;
+int32_t* pdwValue;
 char* pszName;
 user_info_t* pstUser;
 ```
 
 ### 2.4 空格规范
 
-- 运算符两边加空格：`int iResult = iA + iB;`
-- 逗号后加空格：`init(iId, pszName, iAge);`
+- 运算符两边加空格：`int32_t dwResult = dwA + dwB;`
+- 逗号后加空格：`init(dwId, pszName, byAge);`
 - 关键字后加空格：`if (condition)`, `while (condition)`
 - 函数名与括号之间不加空格：`createUser(pszName);`
 
@@ -347,14 +350,14 @@ extern "C" {
 函数开头先做参数校验，不合法直接返回错误码：
 
 ```c
-int setUserName(int iUserId, const char* pszName)
+int32_t setUserName(uint32_t dwUserId, const char* pszName)
 {
 	if (pszName == NULL)
 	{
 		return RET_INVALID_PARAM;
 	}
 
-	if (iUserId <= 0)
+	if (dwUserId <= 0)
 	{
 		return RET_INVALID_PARAM;
 	}
@@ -371,23 +374,23 @@ int setUserName(int iUserId, const char* pszName)
 当函数中有多个资源需要分配和释放时，推荐使用 goto EXIT 模式做统一释放，避免遗漏：
 
 ```c
-int processFile(const char* pszPath)
+int32_t processFile(const char* pszPath)
 {
-	int iRet = RET_SUCCESS;
+	int32_t dwRet = RET_SUCCESS;
 	FILE* pFile = NULL;
 	char* pBuffer = NULL;
 
 	pFile = fopen(pszPath, "r");
 	if (pFile == NULL)
 	{
-		iRet = RET_FILE_NOT_FOUND;
+		dwRet = RET_FILE_NOT_FOUND;
 		goto EXIT;
 	}
 
 	pBuffer = (char*)malloc(DEF_BUFFER_SIZE);
 	if (pBuffer == NULL)
 	{
-		iRet = RET_OUT_OF_MEMORY;
+		dwRet = RET_OUT_OF_MEMORY;
 		goto EXIT;
 	}
 
@@ -404,7 +407,7 @@ EXIT:
 		fclose(pFile);
 		pFile = NULL;
 	}
-	return iRet;
+	return dwRet;
 }
 ```
 
@@ -416,11 +419,11 @@ EXIT:
 
 ```c
 // 错误
-if (iState == 3)
+if (byState == 3)
 
 // 正确
 #define STA_CONNECTED   3
-if (iState == STA_CONNECTED)
+if (byState == STA_CONNECTED)
 ```
 
 ---
@@ -429,7 +432,7 @@ if (iState == STA_CONNECTED)
 
 审查代码时，按以下顺序检查：
 
-1. 变量是否使用了正确的匈牙利前缀
+1. 变量是否使用了正确的匈牙利前缀（`by`/`w`/`dw`/`qw`/`f`/`d`/`bo`/`sz`/`p`/`st`/`e`/`fn`/`arr`）
 2. 全局变量是否有 `g_` 前缀，静态变量是否有 `s_` 前缀
 3. 函数是否使用驼峰命名，以动词开头
 4. 宏是否使用了正确的类型前缀（DEF_/CONST_/RET_/STA_/FLAG_）
@@ -441,3 +444,4 @@ if (iState == STA_CONNECTED)
 10. 函数是否有参数检查
 11. 资源是否正确释放
 12. 注释是否符合 Doxygen 格式
+13. 是否使用 `stdint.h` 精确宽度类型（`uint8_t`/`uint16_t`/`uint32_t` 等）而非原生 `int`/`char`
